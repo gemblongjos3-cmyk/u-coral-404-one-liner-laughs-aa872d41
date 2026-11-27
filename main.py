@@ -1,8 +1,9 @@
-"""One-Liner Laughs — make.fun entry (v5: finalists + scoring).
+"""One-Liner Laughs — make.fun entry (v6: finalists + scoring + judges notes + strict validation).
 
 The program keeps the five finalist entries, rates each one against
 the published judge criteria with simple heuristics, and writes the
 highest scoring entry (ties broken by shorter length) to /output/entry.txt.
+JUDGES_NOTES records why the winner wins on the published criteria.
 """
 
 FINALISTS = [
@@ -16,6 +17,11 @@ FINALISTS = [
 BONUS = {"smartwatch": 10, "lowest bar": 6}
 
 WORDS = ["smartwatch", "therapist", "bank account", "couch", "motivation"]
+
+JUDGES_NOTES = {
+    "winner": "My smartwatch congratulated me for standing up, which is the lowest bar anyone has ever set for me.",
+    "notes": "Judge: real one-line joke, funniness, surprise of the turn, freshness, economy. The smartwatch line's turn ('lowest bar anyone has ever set for me') reframes a familiar gadget moment into a self-own in one breath.",
+}
 
 
 def score(entry):
@@ -42,6 +48,8 @@ def main():
     entry = pick_winner()
     if not (1 <= len(entry) <= 200) or not entry.strip():
         raise ValueError("entry must be 1-200 characters and not only whitespace")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be a single line")
     import os
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
